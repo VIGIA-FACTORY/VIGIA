@@ -16,7 +16,6 @@ public record Person(
         Instant registeredAt) {
 
     private static final Pattern DOCUMENT = Pattern.compile("[A-Z0-9]{6,20}");
-    private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
 
     /** Validates and normalizes the data of a new member. */
     public static Person register(
@@ -35,7 +34,7 @@ public record Person(
         String first = required(firstName, "first name");
         String last = required(lastName, "last name");
         String mail = normalize(email).toLowerCase(Locale.ROOT);
-        if (!mail.isEmpty() && !EMAIL.matcher(mail).matches()) {
+        if (!mail.isEmpty() && !isEmail(mail)) {
             throw new DomainException(ErrorCode.INVALID_PERSON, "The email is not valid");
         }
         if (memberType == null) {
@@ -46,6 +45,17 @@ public record Person(
 
     public PersonRegistered registeredEvent() {
         return new PersonRegistered(id, documentNumber, firstName + " " + lastName, memberType, registeredAt);
+    }
+
+    /** One {@code @}, no spaces, a local part and a domain with a dot that is neither first nor last. */
+    static boolean isEmail(String text) {
+        int at = text.indexOf('@');
+        if (at <= 0 || at != text.lastIndexOf('@') || text.chars().anyMatch(Character::isWhitespace)) {
+            return false;
+        }
+        String domain = text.substring(at + 1);
+        int dot = domain.lastIndexOf('.');
+        return dot > 0 && dot < domain.length() - 1 && !domain.startsWith(".");
     }
 
     private static String required(String value, String field) {

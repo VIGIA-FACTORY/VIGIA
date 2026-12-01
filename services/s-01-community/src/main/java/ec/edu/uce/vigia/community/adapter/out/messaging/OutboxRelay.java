@@ -52,6 +52,9 @@ class OutboxRelay {
                     return message;
                 });
                 event.markPublished(clock.instant());
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return;
             } catch (Exception failure) {
                 LOG.warn("Outbox event {} not published yet: {}", event.getId(), failure.getMessage());
                 return; // keep the order; the next run retries from this event
