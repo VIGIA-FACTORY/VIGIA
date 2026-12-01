@@ -129,7 +129,7 @@ jobs:
         if: env.SONAR_TOKEN != ''
       - name: Compile and measure coverage
         if: env.SONAR_TOKEN != ''
-        run: ./gradlew test jacocoTestReport
+        run: ./gradlew test integrationTest jacocoTestReport
       - name: SonarQube scan and quality gate
         if: env.SONAR_TOKEN != ''
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1

@@ -89,6 +89,9 @@ jacoco {
 
 tasks.named<JacocoReport>("jacocoTestReport") {
     dependsOn(tasks.named("test"))
+    // Unit and integration tests both count for the coverage that SonarQube reads (05.03 §1.1).
+    mustRunAfter(integrationTest)
+    executionData.setFrom(fileTree(layout.buildDirectory).include("jacoco/*.exec"))
     reports {
         xml.required = true
         html.required = true
